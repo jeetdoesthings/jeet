@@ -1,554 +1,604 @@
-const photoContainer = document.getElementById('photo-container');
+const photos = [
+  ["0427B47D-D99E-4A43-9842-DCC152A46125.webp", 337, 600],
+  ["IMG-4091.webp", 480, 600],
+  ["IMG-4094.webp", 480, 600],
+  ["IMG_0028.webp", 337, 600],
+  ["IMG_0061 2.webp", 600, 399],
+  ["IMG_0072.webp", 479, 600],
+  ["IMG_0155.webp", 600, 337],
+  ["IMG_0156.webp", 600, 337],
+  ["IMG_0157.webp", 600, 337],
+  ["IMG_0158.webp", 600, 337],
+  ["IMG_0159.webp", 337, 600],
+  ["IMG_0160.webp", 600, 399],
+  ["IMG_0161.webp", 600, 337],
+  ["IMG_0162.webp", 600, 337],
+  ["IMG_0164.webp", 399, 600],
+  ["IMG_0165.webp", 600, 337],
+  ["IMG_0296.webp", 480, 600],
+  ["IMG_0340.webp", 600, 337],
+  ["IMG_0354.webp", 337, 600],
+  ["IMG_0434.webp", 600, 337],
+  ["IMG_0852.webp", 600, 337],
+  ["IMG_1155.webp", 480, 600],
+  ["IMG_1202.webp", 337, 600],
+  ["IMG_1458.webp", 600, 450],
+  ["IMG_1498.webp", 337, 600],
+  ["IMG_1545.webp", 480, 600],
+  ["IMG_1549.webp", 480, 600],
+  ["IMG_1569.webp", 450, 600],
+  ["IMG_1580.webp", 480, 600],
+  ["IMG_1587.webp", 479, 600],
+  ["IMG_1589.webp", 480, 600],
+  ["IMG_1602.webp", 480, 600],
+  ["IMG_1614.webp", 480, 600],
+  ["IMG_1624.webp", 479, 600],
+  ["IMG_1626.webp", 480, 600],
+  ["IMG_1877.webp", 480, 600],
+  ["IMG_1901.webp", 480, 600],
+  ["IMG_2031.webp", 337, 600],
+  ["IMG_2076.webp", 337, 600],
+  ["IMG_2092.webp", 450, 600],
+  ["IMG_2153.webp", 600, 450],
+  ["IMG_2155.webp", 600, 450],
+  ["IMG_2379.webp", 480, 600],
+  ["IMG_2401.webp", 600, 480],
+  ["IMG_2483_1.webp", 480, 600],
+  ["IMG_2500.webp", 600, 337],
+  ["IMG_2509.webp", 337, 600],
+  ["IMG_2704.webp", 337, 600],
+  ["IMG_2708.webp", 600, 337],
+  ["IMG_2788.webp", 600, 337],
+  ["IMG_2789.webp", 600, 337],
+  ["IMG_2919.webp", 337, 600],
+  ["IMG_2920.webp", 337, 600],
+  ["IMG_3047.webp", 480, 600],
+  ["IMG_3241.webp", 480, 600],
+  ["IMG_3246.webp", 480, 600],
+  ["IMG_3249.webp", 600, 300],
+  ["IMG_3348.webp", 480, 600],
+  ["IMG_3846.webp", 600, 337],
+  ["IMG_4082.webp", 480, 600],
+  ["IMG_4150.webp", 480, 600],
+  ["IMG_4197.webp", 337, 600],
+  ["IMG_4198.webp", 337, 600],
+  ["IMG_4200.webp", 480, 600],
+  ["IMG_4233.webp", 337, 600],
+  ["IMG_4246.webp", 480, 600],
+  ["IMG_4349.webp", 450, 600],
+  ["IMG_4352.webp", 450, 600],
+  ["IMG_4757 2.webp", 480, 600],
+  ["IMG_4786.webp", 600, 337],
+  ["IMG_6410.webp", 600, 480],
+  ["IMG_6462.webp", 480, 600],
+  ["IMG_6503.webp", 337, 600],
+  ["IMG_6742.webp", 450, 600],
+  ["IMG_6935.webp", 600, 337],
+  ["IMG_6936.webp", 600, 337],
+  ["IMG_6938.webp", 600, 337],
+  ["IMG_6939.webp", 600, 337],
+  ["IMG_6940.webp", 600, 337],
+  ["IMG_6941.webp", 600, 337],
+  ["IMG_7099.webp", 450, 600],
+  ["IMG_7103.webp", 450, 600],
+  ["IMG_7151.webp", 600, 450],
+  ["IMG_7154.webp", 480, 600],
+  ["IMG_8022.webp", 450, 600],
+  ["IMG_8038.webp", 480, 600],
+  ["IMG_8851.webp", 600, 337],
+  ["IMG_9192.webp", 450, 600],
+  ["IMG_9548.webp", 337, 600],
+  ["IMG_9992.webp", 600, 337],
+  ["IMG_9993.webp", 600, 337],
+  ["IMG_9994.webp", 600, 337],
+  ["IMG_9995.webp", 600, 337],
+  ["IMG_9997.webp", 600, 337],
+  ["IMG_9998.webp", 600, 337],
+  ["IMG_9999.webp", 600, 337],
+  ["photo.webp", 337, 600],
+  ["photo1.webp", 600, 337],
+  ["photo2.jpg", 600, 337],
+  ["photo3.webp", 600, 337],
+  ["photo4.webp", 600, 337],
+  ["photo5.webp", 480, 600],
+  ["photo6.webp", 449, 600],
+  ["photo7.webp", 600, 337],
+  ["photo8.webp", 600, 337],
+];
 
-const images = ["media/0427B47D-D99E-4A43-9842-DCC152A46125.JPG", "media/IMG-4091.JPG", "media/IMG-4094.JPG", "media/IMG_0028.JPG", "media/IMG_0061 2.JPG", "media/IMG_0072.JPG", "media/IMG_0155.JPG", "media/IMG_0156.JPG", "media/IMG_0157.JPG", "media/IMG_0158.JPG", "media/IMG_0159.JPG", "media/IMG_0160.JPG", "media/IMG_0161.JPG", "media/IMG_0162.JPG", "media/IMG_0164.JPG", "media/IMG_0165.JPG", "media/IMG_0296.JPG", "media/IMG_0340.JPG", "media/IMG_0354.JPG", "media/IMG_0434.JPG", "media/IMG_0852.jpg", "media/IMG_1155.JPG", "media/IMG_1202.JPG", "media/IMG_1458.jpg", "media/IMG_1498.JPG", "media/IMG_1545.JPG", "media/IMG_1549.JPG", "media/IMG_1569.JPG", "media/IMG_1580.JPG", "media/IMG_1587.JPG", "media/IMG_1589.JPG", "media/IMG_1602.JPG", "media/IMG_1614.JPG", "media/IMG_1624.JPG", "media/IMG_1626.JPG", "media/IMG_1877.JPG", "media/IMG_1901.JPG", "media/IMG_2031.JPG", "media/IMG_2076.jpg", "media/IMG_2092.JPG", "media/IMG_2153.JPG", "media/IMG_2155.jpg", "media/IMG_2379.JPG", "media/IMG_2401.jpg", "media/IMG_2483_1.JPG", "media/IMG_2500.JPG", "media/IMG_2509.JPG", "media/IMG_2704.JPG", "media/IMG_2708.JPG", "media/IMG_2788.JPG", "media/IMG_2789.JPG", "media/IMG_2919.JPG", "media/IMG_2920.JPG", "media/IMG_3047.JPG", "media/IMG_3241.JPG", "media/IMG_3246.JPG", "media/IMG_3249.JPG", "media/IMG_3348.JPG", "media/IMG_3846.JPG", "media/IMG_4082.JPG", "media/IMG_4150.JPG", "media/IMG_4197.JPG", "media/IMG_4198.JPG", "media/IMG_4200.JPG", "media/IMG_4233.JPG", "media/IMG_4246.JPG", "media/IMG_4349.jpg", "media/IMG_4352.jpg", "media/IMG_4757 2.JPG", "media/IMG_4786.jpg", "media/IMG_6410.JPG", "media/IMG_6462.jpg", "media/IMG_6503.jpg", "media/IMG_6742.jpg", "media/IMG_6935.JPG", "media/IMG_6936.JPG", "media/IMG_6938.JPG", "media/IMG_6939.JPG", "media/IMG_6940.JPG", "media/IMG_6941.JPG", "media/IMG_7099.jpg", "media/IMG_7103.jpg", "media/IMG_7151.jpg", "media/IMG_7154.jpg", "media/IMG_8022.JPG", "media/IMG_8038.JPG", "media/IMG_8851.jpg", "media/IMG_9192.jpg", "media/IMG_9548.jpg", "media/IMG_9992.JPG", "media/IMG_9993.JPG", "media/IMG_9994.JPG", "media/IMG_9995.JPG", "media/IMG_9997.JPG", "media/IMG_9998.JPG", "media/IMG_9999.JPG", "media/photo.jpg", "media/photo1.jpg", "media/photo2.jpg", "media/photo3.jpg", "media/photo4.jpg", "media/photo5.jpg", "media/photo6.jpg", "media/photo7.jpg", "media/photo8.jpg"];
+const clips = [
+  ["bg1", 640, 360],
+  ["bg2", 640, 360],
+  ["bg3", 640, 360],
+  ["bg4", 640, 360],
+  ["bg5", 640, 360],
+  ["bg6", 640, 360],
+  ["bg7", 640, 360],
+  ["bg8", 640, 360],
+  ["bg9", 640, 360],
+  ["bg10", 640, 360],
+  ["1", 640, 480],
+  ["10", 640, 480],
+  ["11", 640, 480],
+  ["12", 640, 480],
+  ["2", 640, 480],
+  ["3", 640, 480],
+  ["4", 640, 480],
+  ["5", 640, 480],
+  ["6", 640, 480],
+  ["7", 640, 480],
+  ["8", 640, 480],
+  ["9", 640, 480],
+  ["A001_12230833_C018", 720, 540],
+  ["IMG_7700", 640, 480],
+  ["IMG_7705", 640, 480],
+  ["IMG_7708", 640, 480],
+  ["IMG_7710", 640, 480],
+  ["IMG_7713", 720, 540],
+  ["IMG_7714", 640, 480],
+  ["IMG_7716", 640, 480],
+  ["IMG_7721", 640, 480],
+  ["IMG_7725", 640, 480],
+  ["IMG_7726", 640, 480],
+  ["IMG_7729", 640, 480],
+  ["IMG_7737", 640, 480],
+  ["IMG_7739", 640, 480],
+  ["IMG_7741", 640, 480],
+  ["IMG_7742", 640, 480],
+  ["IMG_7746", 720, 540],
+];
 
-const MAX_PHOTOS = 8;
-const POINTER_THROTTLE_MS = window.matchMedia('(max-width: 899px)').matches ? 120 : 70;
-const PRELOAD_BATCH_SIZE = 6;
-const PRELOAD_BATCH_DELAY_MS = 200;
+const board = document.querySelector('#work');
+const gallery = document.querySelector('#gallery-scroll');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const playingArea = new Set();
+const piecesByElement = new Map();
+const scrollDepths = [0.04, 0.23, 0.49];
+const maxTravel = 86;
+const edgeBlend = 10;
+let verticalOrder = [];
+let bands = [];
+let lapOffset = 0;
+let scrollFrame;
+let easedScroll;
+let lastFrameTime;
+let boardTop;
+let boardWidth;
+let viewport;
+let cycleHeight;
 
-// Cache all gallery images once loaded (no eviction — full random pool)
-const imageCache = new Map();
-const preloadPromises = new Map();
-
-function setCache(src, img) {
-  imageCache.set(src, img);
-}
-
-function preloadImage(src) {
-  const cached = imageCache.get(src);
-  if (cached && cached.complete) return Promise.resolve(cached);
-
-  if (preloadPromises.has(src)) return preloadPromises.get(src);
-
-  const promise = new Promise((resolve, reject) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => {
-      setCache(src, img);
-      resolve(img);
-    };
-    img.onerror = reject;
-    img.src = src;
-  }).finally(() => preloadPromises.delete(src));
-
-  preloadPromises.set(src, promise);
-  return promise;
-}
-
-let allImagesPreloading = false;
-
-function preloadAllGalleryImages() {
-  if (allImagesPreloading) return;
-  allImagesPreloading = true;
-  const order = images.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swapWith = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapWith]] = [shuffled[swapWith], shuffled[index]];
   }
-  // Batch preload in chunks to avoid saturating the network/main thread
-  let batchIndex = 0;
-  function loadNextBatch() {
-    const start = batchIndex * PRELOAD_BATCH_SIZE;
-    const end = Math.min(start + PRELOAD_BATCH_SIZE, order.length);
-    if (start >= order.length) return;
-    for (let i = start; i < end; i++) {
-      preloadImage(images[order[i]]).catch(() => {});
-    }
-    batchIndex++;
-    if (end < order.length) {
-      if (typeof requestIdleCallback === 'function') {
-        requestIdleCallback(() => setTimeout(loadNextBatch, PRELOAD_BATCH_DELAY_MS));
-      } else {
-        setTimeout(loadNextBatch, PRELOAD_BATCH_DELAY_MS);
-      }
-    }
-  }
-  // Delay initial batch to let page settle
-  setTimeout(loadNextBatch, 300);
+  return shuffled;
 }
 
-let lastX = 0;
-let lastY = 0;
-const minDistance = 100;
+const letterVariants = [1, 2, 3, 4];
+const initialJ = 1 + Math.floor(Math.random() * 8);
+const [firstE, secondE] = shuffle(letterVariants);
+const [lastT] = shuffle(letterVariants);
+const nameLetters = document.querySelectorAll('.letter-e');
+document.querySelector('.letter-j').src = `media/letters/j${initialJ}.png?v=3`;
+nameLetters[0].src = `media/letters/e${firstE}.png?v=3`;
+nameLetters[1].src = `media/letters/e${secondE}.png?v=3`;
+document.querySelector('.letter-t').src = `media/letters/t${lastT}.png?v=3`;
 
-let lastMoveTime = Date.now();
-let lastSpawned = null;
-let lastImageIndex = -1;
-let idleCleanupTimer = null;
-
-window.isHomeActive = true;
-
-function clearHomePhotos() {
-  photoContainer.querySelectorAll('.photo').forEach((el) => el.remove());
-  lastSpawned = null;
+// Tuck the first e under each handwritten J's individual overhang.
+const heading = document.querySelector('.site-header h1');
+const join = [0.48, 0.29, 0.35, 0.34, 0.23, 0.14, 0.21, 0.32];
+heading.style.setProperty('--join', `-${join[initialJ - 1]}em`);
+for (const axis of ['x', 'y']) {
+  heading.style.setProperty(`--name-${axis}`, Math.random() < 0.5 ? '33.3333%' : '66.6667%');
 }
 
-function scheduleIdleCleanup() {
-  if (idleCleanupTimer) clearTimeout(idleCleanupTimer);
-  idleCleanupTimer = setTimeout(() => {
-    if (Date.now() - lastMoveTime < 500) return;
-    const photos = photoContainer.querySelectorAll('.photo');
-    photos.forEach((img) => {
-      if (img !== lastSpawned) {
-        img.style.opacity = '0';
-        img.style.willChange = 'auto';
-        setTimeout(() => { try { img.remove(); } catch(_) {} }, 400);
-      }
-    });
-  }, 500);
+function chooseDrawing(selector, prefix, count) {
+  const variant = 1 + Math.floor(Math.random() * count);
+  document.querySelector(selector).src = `media/contact/${prefix}${variant}.png`;
 }
+chooseDrawing('.email-lettering', 'mail', 7);
+chooseDrawing('.instagram', 'ig', 6);
+chooseDrawing('.underline', 'line', 2);
 
-function enforcePhotoCap() {
-  const photos = [...photoContainer.querySelectorAll('.photo')];
-  if (photos.length <= MAX_PHOTOS) return;
-  const excess = photos.length - MAX_PHOTOS;
-  let removed = 0;
-  for (const photo of photos) {
-    if (removed >= excess) break;
-    if (photo !== lastSpawned) {
-      photo.remove();
-      removed++;
-    }
-  }
-}
-
-function pickImageIndex() {
-  let index;
-  do {
-    index = Math.floor(Math.random() * images.length);
-  } while (index === lastImageIndex && images.length > 1);
-  return index;
-}
-
-function layoutAndShowPhoto(img, x, y) {
-  const isMobile = window.innerWidth < 900;
-  const baseScale = isMobile ? 0.28 : 0.6;
-  const randomFactor = isMobile ? 0.15 : 0.4;
-  const targetScale = baseScale + Math.random() * randomFactor;
-
-  const nw = img.naturalWidth;
-  const nh = img.naturalHeight;
-  const ratio = nw / nh;
-
-  const maxW = isMobile ? window.innerWidth * 0.95 : window.innerWidth * 0.4;
-  const maxH = isMobile ? window.innerHeight * 0.80 : window.innerHeight * 0.6;
-
-  let w = nw * targetScale;
-  let h = nh * targetScale;
-
-  if (w > maxW) {
-    w = maxW;
-    h = w / ratio;
-  }
-  if (h > maxH) {
-    h = maxH;
-    w = h * ratio;
-  }
-
-  img.style.width = `${w}px`;
-  img.style.height = `${h}px`;
-  img.style.maxWidth = 'none';
-  img.style.maxHeight = 'none';
-  img.style.left = `${x}px`;
-  img.style.top = `${y}px`;
-  img.style.transform = 'translate(-50%, -50%) scale(0.8)';
-  img.style.opacity = '0';
-  img.style.willChange = 'transform, opacity';
-  img.style.zIndex = String(Date.now());
-
-  photoContainer.appendChild(img);
-  lastSpawned = img;
-  enforcePhotoCap();
-
-  requestAnimationFrame(() => {
-    img.classList.add('visible');
-    img.style.transform = 'translate(-50%, -50%) scale(1)';
-    img.style.opacity = '1';
-    // Release will-change after transition to free GPU memory
-    setTimeout(() => { img.style.willChange = 'auto'; }, 600);
-  });
-}
-
-function spawnPhoto(x, y, force = false) {
-  if (!window.isHomeActive) return;
-
-  // Sanitize coordinates (ensure they are finite numbers within safe viewport boundaries)
-  x = Number(x);
-  y = Number(y);
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-  
-  const maxSafeCoordinate = 30000; // safe upper bound for scrolling/viewport dimensions
-  if (Math.abs(x) > maxSafeCoordinate || Math.abs(y) > maxSafeCoordinate) return;
-
-  preloadAllGalleryImages();
-
-  const dx = x - lastX;
-  const dy = y - lastY;
-  const distance = Math.sqrt(dx * dx + dy * dy);
-
-  if (!force && distance < minDistance) return;
-
-  lastX = x;
-  lastY = y;
-  lastMoveTime = Date.now();
-  scheduleIdleCleanup();
-
-  const index = pickImageIndex();
-  lastImageIndex = index;
-  const src = images[index];
-
-  preloadImage(src)
-    .then(() => {
-      if (!window.isHomeActive) return;
-      const img = document.createElement('img');
-      img.src = src;
-      img.classList.add('photo');
-      img.decoding = 'async';
-      const show = () => layoutAndShowPhoto(img, x, y);
-      if (img.complete && img.naturalWidth) show();
-      else img.onload = show;
-    })
-    .catch(() => {});
-}
-
-function throttle(fn, ms) {
-  let last = 0;
-  let timer = null;
-  let pending = null;
-  return function throttled(...args) {
-    const now = Date.now();
-    pending = args;
-    const run = () => {
-      last = Date.now();
-      fn(...pending);
-      pending = null;
-      timer = null;
-    };
-    if (now - last >= ms) {
-      if (timer) clearTimeout(timer);
-      run();
-    } else if (!timer) {
-      timer = setTimeout(run, ms - (now - last));
-    }
-  };
-}
-
-const onPointerMove = throttle((x, y) => {
-  spawnPhoto(x, y);
-}, POINTER_THROTTLE_MS);
-
-// Desktop: single mousemove for photos + custom cursor position
-const isDesktopPointer = !('ontouchstart' in window) &&
-  navigator.maxTouchPoints === 0 &&
-  window.innerWidth >= 768;
-
-let cursorMouseX = 0;
-let cursorMouseY = 0;
-window.cursorMouseX = 0;
-window.cursorMouseY = 0;
-
-if (isDesktopPointer) {
-  document.addEventListener('mousemove', (e) => {
-    cursorMouseX = e.clientX;
-    cursorMouseY = e.clientY;
-    window.cursorMouseX = cursorMouseX;
-    window.cursorMouseY = cursorMouseY;
-    onPointerMove(e.pageX, e.pageY);
-  }, { passive: true });
-} else {
-  document.addEventListener('mousemove', (e) => {
-    onPointerMove(e.pageX, e.pageY);
-  }, { passive: true });
-}
-
-document.addEventListener('touchstart', (e) => {
-  const touch = e.touches[0];
-  lastX = touch.pageX;
-  lastY = touch.pageY;
-  preloadAllGalleryImages();
-  spawnPhoto(touch.pageX, touch.pageY, true);
-}, { passive: true });
-
-document.addEventListener('touchmove', (e) => {
-  const touch = e.touches[0];
-  onPointerMove(touch.pageX, touch.pageY);
-}, { passive: true });
-
-// Set copyright year immediately (script is loaded at the bottom of body, so DOM is parsed)
-const copyrightYear = document.getElementById('copyright-year');
-if (copyrightYear) {
-  copyrightYear.textContent = new Date().getFullYear();
-}
-
-window.addEventListener('load', () => {
-  setTimeout(preloadAllGalleryImages, 800);
+// Touch browsers may delay :active until after the finger lifts.
+const email = document.querySelector('.email');
+let releaseTimer;
+email.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse') return;
+  clearTimeout(releaseTimer);
+  email.classList.add('pressed');
+  email.setPointerCapture(event.pointerId);
+});
+email.addEventListener('lostpointercapture', () => {
+  releaseTimer = setTimeout(() => email.classList.remove('pressed'), 140);
 });
 
-function loadAboutPortrait() {
-  const portrait = document.querySelector('.about-image img[data-src]');
-  if (!portrait || portrait.src) return;
-  portrait.src = portrait.dataset.src;
+function makePiece([name, width, height], isVideo) {
+  const element = document.createElement(isVideo ? 'button' : 'div');
+  const visual = document.createElement('span');
+  const image = document.createElement('img');
+  element.className = 'board-piece';
+  visual.className = 'piece-visual';
+  image.alt = isVideo ? '' : 'Photograph by Jeet Ghegade';
+  image.decoding = 'async';
+  image.width = width;
+  image.height = height;
+  visual.append(image);
+  element.append(visual);
+
+  const piece = { element, image, ratio: width / height, size: Math.random(),
+    drift: Math.random(), horizontalBias: Math.random(), spacing: Math.random(), bleed: Math.random() };
+  image.addEventListener('load', () => {
+    element.classList.add('is-ready');
+  });
+
+  if (isVideo) {
+    const video = document.createElement('video');
+    piece.video = video;
+    image.dataset.src = `media/board/${name}.webp`;
+    video.dataset.source = `media/board/${name}.mp4`;
+    video.preload = 'none';
+    video.defaultMuted = true;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.controls = false;
+    video.disablePictureInPicture = true;
+    video.setAttribute('webkit-playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    visual.append(video);
+    element.type = 'button';
+    element.setAttribute('aria-label', 'Play video');
+    element.addEventListener('click', () => {
+      piece.playPreference = video.paused;
+      updatePlayback(piece);
+    });
+    video.addEventListener('loadeddata', () => element.classList.add('is-ready'));
+    video.addEventListener('playing', () => element.classList.add('is-playing'));
+    video.addEventListener('error', () => element.classList.remove('is-playing'));
+    video.addEventListener('play', () => element.setAttribute('aria-label', 'Pause video'));
+    video.addEventListener('pause', () => element.setAttribute('aria-label', 'Play video'));
+  } else {
+    image.dataset.src = `media/${name}`;
+  }
+
+  piecesByElement.set(element, piece);
+  return piece;
 }
 
-/* Background video + SPA */
-(() => {
-  const v1 = document.getElementById('bg-video-1');
-  const v2 = document.getElementById('bg-video-2');
-  if (!v1 || !v2) return;
+const shuffledPhotos = shuffle(photos);
+const shuffledClips = shuffle(clips);
+const interleaved = [];
 
-  const videoSources = [
-    'media/bg1.mp4',
-    'media/bg2.mp4',
-    'media/bg3.mp4',
-    'media/bg4.mp4',
-    'media/bg5.mp4',
-    'media/bg6.mp4',
-    'media/bg7.mp4',
-    'media/bg8.mp4',
-    'media/bg9.mp4',
-    'media/bg10.mp4'
-  ];
+// Keep every piece unique and distribute clips across the full board.
+for (const [index, photo] of shuffledPhotos.entries()) {
+  interleaved.push(makePiece(photo, false));
+  const clipIndex = Math.floor(index * shuffledClips.length / shuffledPhotos.length);
+  const nextClip = Math.floor((index + 1) * shuffledClips.length / shuffledPhotos.length);
+  if (nextClip > clipIndex) interleaved.push(makePiece(shuffledClips[clipIndex], true));
+}
 
-  let activeSourceIndex = Math.floor(Math.random() * videoSources.length);
-  let activePlayer = v1;
-  let standbyPlayer = v2;
-  let isSwapping = false;
-  let preparingStandby = false;
+const pieces = [];
+for (let index = 0; index < interleaved.length; index += 7) {
+  pieces.push(...shuffle(interleaved.slice(index, index + 7)));
+}
 
-  function sourceAt(offset) {
-    const idx = (activeSourceIndex + offset + videoSources.length) % videoSources.length;
-    return videoSources[idx];
+const fragment = document.createDocumentFragment();
+for (const [index, piece] of pieces.entries()) {
+  const layer = index % scrollDepths.length;
+  piece.depth = scrollDepths[layer];
+  piece.stackOrder = (scrollDepths.length - layer) * pieces.length + index;
+  fragment.append(piece.element);
+}
+board.append(fragment);
+
+function updatePlayback(piece) {
+  const { video, playPreference } = piece;
+  const shouldPlay = playPreference !== false && !document.hidden && playingArea.has(piece);
+  if (video.autoplay !== shouldPlay) video.autoplay = shouldPlay;
+  if (shouldPlay) {
+    video.muted = true;
+    if (!video.hasAttribute('src')) {
+      video.src = video.dataset.source;
+    }
+    if (video.paused) video.play().catch(error => {
+      if (error.name === 'NotAllowedError') {
+        document.addEventListener('click', syncPlayback, { once: true });
+        document.addEventListener('keydown', syncPlayback, { once: true });
+      }
+    });
+  } else {
+    if (!video.paused) video.pause();
+    if (!playingArea.has(piece)) piece.element.classList.remove('is-playing');
+  }
+}
+
+function syncPlayback() {
+  playingArea.forEach(updatePlayback);
+}
+
+// Keep each media node and its playback state intact. Reassign similarly
+// shaped pieces to new positions only when the entire band is offscreen.
+function reshuffleBand(band) {
+  for (const group of band.groups) {
+    const pool = group.map(slot => slot.element);
+    // A cyclic permutation gives every item a different slot.
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * i);
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    group.forEach((slot, index) => {
+      const element = pool[index];
+      const { box } = slot;
+      const { ratio } = piecesByElement.get(element);
+      const height = Math.min(box.height, box.width / ratio);
+      const width = height * ratio;
+      slot.element = element;
+      slot.insetY = (box.height - height) / 2;
+      slot.transform = undefined;
+      Object.assign(element.style, {
+        left: `${box.x + (box.width - width) / 2}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+        zIndex: slot.stackOrder,
+      });
+    });
+  }
+}
+
+function paintParallax(now) {
+  scrollFrame = undefined;
+  if (!viewport) return;
+  // Recenter far from the join, preserving the glide and each video's playback.
+  let scroll = gallery.scrollTop;
+  if (scroll >= cycleHeight * 1.45 || scroll < cycleHeight * 0.25) {
+    const delta = scroll >= cycleHeight * 1.45 ? -cycleHeight : cycleHeight;
+    lapOffset -= delta / cycleHeight;
+    gallery.scrollTop = scroll + delta;
+    scroll = gallery.scrollTop;
+    if (easedScroll !== undefined) easedScroll += delta;
+  }
+  const motion = !reducedMotion.matches;
+  const distance = scroll - (easedScroll ?? scroll);
+  const easing = motion && Math.abs(distance) > 0.1;
+  const elapsed = lastFrameTime === undefined ? 16 : Math.min(50, now - lastFrameTime);
+  const lag = Math.min(viewport * 0.45, 360);
+  const remaining = Math.max(-lag, Math.min(lag, distance * Math.exp(-elapsed / 135)));
+  easedScroll = easing ? scroll - remaining : scroll;
+  lastFrameTime = easing ? now : undefined;
+
+  // Let native scrolling handle input. Carry the entire board through the
+  // remaining distance so even layers at their travel limit keep gliding.
+  board.style.transform = easing ? `translate3d(0, ${remaining}px, 0)` : '';
+  const travel = motion ? Math.min(maxTravel, viewport * 0.105, boardWidth < 650 ? 54 : maxTravel) : 0;
+
+  for (const band of bands) {
+    const cycle = Math.round((easedScroll + viewport / 2 - boardTop - band.center) / cycleHeight);
+    const lap = cycle + lapOffset;
+    if (band.cycle === cycle && band.lap === lap) continue;
+    if (band.lap !== undefined && band.lap !== lap) reshuffleBand(band);
+    band.lap = lap;
+    band.cycle = cycle;
+    for (const slot of band.slots) {
+      slot.repeatY = cycle * cycleHeight;
+      slot.element.style.top = `${slot.box.y + slot.insetY + slot.repeatY}px`;
+    }
   }
 
-  function configurePlayer(player) {
-    player.muted = true;
-    player.defaultMuted = true;
-    player.playsInline = true;
-    player.setAttribute('playsinline', '');
-    player.setAttribute('webkit-playsinline', '');
-    player.setAttribute('muted', '');
+  // At the seam, the end of the collection sits above the returning first tiles.
+  const split = verticalOrder.findIndex(piece => piece.repeatY < verticalOrder[0].repeatY);
+  const start = split < 0 ? 0 : split;
+  for (let i = 0; i < verticalOrder.length; i++) {
+    const piece = verticalOrder[(start + i) % verticalOrder.length];
+    const { element, box, depth, above, repeatY } = piece;
+    const naturalTop = boardTop + box.y + repeatY - easedScroll;
+    // Work ahead of the viewport so collision constraints settle before entry.
+    if (naturalTop > viewport + maxTravel || naturalTop + box.height < -viewport - maxTravel) {
+      piece.offset = naturalTop > viewport ? -travel : travel;
+      continue;
+    }
+    const center = boardTop + box.y + box.height / 2;
+    const anchor = center + repeatY - viewport * 0.58;
+    let offset = travel ? travel * Math.tanh((easedScroll - anchor) * depth / travel) : 0;
+    let floor = -Infinity;
+    for (const { neighbor, clearance, acrossSeam } of above) {
+      const expectedY = acrossSeam ? repeatY - cycleHeight : repeatY;
+      if (neighbor.repeatY === expectedY) floor = Math.max(floor, neighbor.offset - clearance);
+    }
+    if (floor > offset - edgeBlend) {
+      // Ease through near contact instead of abruptly switching layer speed.
+      const blend = Math.max(0, 1 - Math.abs(offset - floor) / edgeBlend);
+      offset = Math.min(travel, Math.max(offset, floor) + blend * blend * edgeBlend / 4);
+    }
+    piece.offset = offset;
+
+    if (naturalTop + box.height < -maxTravel) continue;
+    const transform = offset ? `translate3d(0, ${offset.toFixed(1)}px, 0)` : '';
+    if (transform !== piece.transform) {
+      element.style.transform = transform;
+      piece.transform = transform;
+    }
   }
+  if (easing) scheduleParallax();
+}
 
-  function showPlayer(player) {
-    player.classList.add('active');
+function scheduleParallax() {
+  if (scrollFrame === undefined) scrollFrame = requestAnimationFrame(paintParallax);
+}
+
+const imageObserver = new IntersectionObserver((entries, observer) => {
+  for (const { target, isIntersecting, boundingClientRect } of entries) {
+    const { image, video } = piecesByElement.get(target);
+    if (isIntersecting) {
+      if (!image.hasAttribute('src')) {
+        const visible = boundingClientRect.bottom > 0 && boundingClientRect.top < viewport;
+        image.fetchPriority = visible ? 'high' : 'low';
+        image.src = image.dataset.src;
+      }
+      if (!video) observer.unobserve(target);
+    } else if (video?.hasAttribute('src')) {
+      // Release distant decoders, keeping the lightweight poster for the next lap.
+      video.autoplay = false;
+      video.removeAttribute('src');
+      video.load();
+      target.classList.remove('is-playing');
+    }
   }
+}, { root: gallery, rootMargin: '650px 0px' });
 
-  function hidePlayer(player) {
-    player.classList.remove('active');
-  }
-
-  function resetPlayer(player) {
-    player.pause();
-    player.classList.remove('active');
-    try {
-      player.currentTime = 0;
-    } catch (_) {}
-    player.removeAttribute('src');
-    player.load();
-    delete player.dataset.loadedSrc;
-  }
-
-  async function prepareStandby() {
-    if (preparingStandby) return;
-    preparingStandby = true;
-    const nextSrc = sourceAt(1);
-    
-    hidePlayer(standbyPlayer);
-    standbyPlayer.preload = 'auto';
-    standbyPlayer.src = nextSrc;
-    standbyPlayer.dataset.loadedSrc = nextSrc;
-    standbyPlayer.load();
-    
-    preparingStandby = false;
-  }
-
-  async function startPlayback() {
-    configurePlayer(v1);
-    configurePlayer(v2);
-
-    activePlayer = v1;
-    standbyPlayer = v2;
-
-    showPlayer(activePlayer);
-
-    // If the activePlayer already has a src (from HTML), we use it to allow native browser autoplay
-    if (!activePlayer.getAttribute('src')) {
-      activeSourceIndex = Math.floor(Math.random() * videoSources.length);
-      activePlayer.preload = 'auto';
-      activePlayer.src = sourceAt(0);
-      activePlayer.dataset.loadedSrc = sourceAt(0);
-      activePlayer.load();
+const videoObserver = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    const piece = piecesByElement.get(target);
+    if (isIntersecting) {
+      playingArea.add(piece);
     } else {
-      const currentSrc = activePlayer.getAttribute('src');
-      const foundIndex = videoSources.findIndex(src => currentSrc.includes(src));
-      activeSourceIndex = foundIndex !== -1 ? foundIndex : 0;
-      activePlayer.dataset.loadedSrc = currentSrc;
+      playingArea.delete(piece);
     }
+    updatePlayback(piece);
+  }
+}, { root: gallery });
 
-    try {
-      await activePlayer.play();
-      await prepareStandby();
-    } catch (err) {
-      console.warn('Autoplay failed, waiting for user interaction', err);
-      
-      const startOnInteraction = async () => {
-        try {
-          // Re-ensure muted (some mobile browsers reset this)
-          activePlayer.muted = true;
-          activePlayer.setAttribute('muted', '');
-          await activePlayer.play();
-          await prepareStandby();
-          
-          document.removeEventListener('click', startOnInteraction);
-          document.removeEventListener('touchstart', startOnInteraction);
-          document.removeEventListener('touchend', startOnInteraction);
-          document.removeEventListener('scroll', startOnInteraction);
-        } catch (_) {}
-      };
-      
-      document.addEventListener('click', startOnInteraction);
-      document.addEventListener('touchstart', startOnInteraction);
-      document.addEventListener('touchend', startOnInteraction);
-      document.addEventListener('scroll', startOnInteraction, { once: true });
-    }
+// Compare nearby edges and centers so adjacent pieces don't form rows or stacks.
+function alignmentCost(x, y, width, height, other) {
+  const dx = Math.abs(x + width / 2 - other.x - other.width / 2);
+  const dy = Math.abs(y + height / 2 - other.y - other.height / 2);
+  const horizontalGap = dx - (width + other.width) / 2;
+  const verticalGap = dy - (height + other.height) / 2;
+  if (verticalGap > 150 || horizontalGap > 180) return 0;
+
+  if (horizontalGap < 0) {
+    const edge = Math.min(Math.abs(x - other.x), Math.abs(x + width - other.x - other.width));
+    const stagger = Math.min(width, other.width) * 0.38;
+    return Math.max(0, stagger - dx) * 2 + Math.max(0, stagger * 0.55 - edge) * 2;
   }
 
-  async function swapVideo() {
-    if (isSwapping) return;
-    isSwapping = true;
+  const edge = Math.min(Math.abs(y - other.y), Math.abs(y + height - other.y - other.height));
+  return Math.max(0, 42 - dy) + Math.max(0, 35 - edge) * 1.6;
+}
 
-    try {
-      standbyPlayer.muted = true;
-      await standbyPlayer.play();
+function placePiece(placed, piece, width, height, gap) {
+  const bleed = width * (0.04 + piece.bleed * 0.13);
+  const range = boardWidth - width + 2 * bleed;
+  const preferredX = piece.horizontalBias * range - bleed;
+  let bestScore = Infinity;
+  let best;
 
-      const outgoing = activePlayer;
-      activePlayer = standbyPlayer;
-      standbyPlayer = outgoing;
-      activeSourceIndex = (activeSourceIndex + 1) % videoSources.length;
-
-      showPlayer(activePlayer);
-      resetPlayer(standbyPlayer);
-      prepareStandby();
-
-    } catch (err) {
-      console.warn('Video swap failed, retrying', err);
-      resetPlayer(standbyPlayer);
-      activeSourceIndex = (activeSourceIndex + 1) % videoSources.length;
-      prepareStandby();
-    } finally {
-      isSwapping = false;
+  // Try positions throughout the available width, including gaps left above
+  // taller pieces. Keep the random offsets stable across resizes.
+  for (let sample = 0; sample < 64; sample++) {
+    const x = range * ((piece.horizontalBias + sample * 0.618034) % 1) - bleed;
+    const jitter = (piece.drift + sample * 0.414214) % 1;
+    const spacing = gap + jitter * Math.min(46, height * 0.22);
+    let y = jitter * Math.min(145, boardWidth * 0.22);
+    for (const other of placed) {
+      if (other.y >= y + height + gap) break;
+      if (x + width + gap <= other.x || other.x + other.width + gap <= x) continue;
+      y = Math.max(y, other.y + other.height + spacing);
+    }
+    let score = y + Math.abs(x - preferredX) * 0.12;
+    if (score >= bestScore) continue;
+    for (const other of placed) {
+      if (other.y > y + height + 150) break;
+      score += alignmentCost(x, y, width, height, other);
+    }
+    if (score < bestScore) {
+      bestScore = score;
+      best = { x, y, width, height };
     }
   }
+  return best;
+}
 
-  function onActiveEnded(e) {
-    if (e.target !== activePlayer || isSwapping) return;
-    swapVideo();
+function scatter() {
+  const width = board.clientWidth;
+  viewport = gallery.clientHeight;
+  boardTop = board.offsetTop;
+  if (!width || width === boardWidth) {
+    scheduleParallax();
+    return;
   }
+  boardWidth = width;
 
-  // Videos now keep playing across all views — no pause/resume needed
+  const narrow = width < 650;
+  const gap = narrow ? 8 : 13;
+  const allowedOverlap = narrow ? 8 : 13;
+  const baseWidth = narrow ? Math.min(230, width * 0.49) : Math.min(290, width * 0.31);
+  const placed = [];
+  let boardHeight = 0;
 
-  window.showView = function (viewName) {
-    const homeView = document.getElementById('home-view');
-    const aboutView = document.getElementById('about-view');
-    const aboutBtn = document.getElementById('about-btn');
+  for (const piece of pieces) {
+    const targetWidth = baseWidth * (0.61 + piece.size ** 1.35 * (narrow ? 0.65 : 0.83));
+    const height = Math.min(targetWidth / piece.ratio, narrow ? 252 : 345);
+    const spacing = gap * (0.35 + piece.spacing ** 2 * 1.8);
+    const box = placePiece(placed, piece, height * piece.ratio, height, spacing);
+    piece.box = box;
 
-    if (viewName === 'home') {
-      homeView.classList.remove('hidden');
-      homeView.classList.add('active');
-      aboutView.classList.remove('active');
-      aboutView.classList.add('hidden');
-      window.isHomeActive = true;
-      if (aboutBtn) aboutBtn.classList.remove('active');
-    } else if (viewName === 'about') {
-      aboutView.classList.remove('hidden');
-      aboutView.classList.add('active');
-      homeView.classList.remove('active');
-      homeView.classList.add('hidden');
-      window.isHomeActive = false;
-      if (aboutBtn) aboutBtn.classList.add('active');
-      clearHomePhotos();
-      loadAboutPortrait();
-    }
-  };
+    placed.push(box);
+    placed.sort((first, second) => first.y - second.y);
+    boardHeight = Math.max(boardHeight, box.y + box.height);
 
-  const aboutBtn = document.getElementById('about-btn');
-  if (aboutBtn) {
-    aboutBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      showView(window.isHomeActive ? 'about' : 'home');
+    Object.assign(piece.element.style, {
+      zIndex: piece.stackOrder,
+      left: `${box.x}px`,
+      top: `${box.y}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`,
     });
   }
 
-  v1.addEventListener('ended', onActiveEnded);
-  v2.addEventListener('ended', onActiveEnded);
+  cycleHeight = Math.ceil(boardHeight + gap);
+  board.style.height = `${cycleHeight * 2}px`;
+  verticalOrder = pieces.map(({ element, box, depth, stackOrder }) => ({
+    element, box, depth, stackOrder, insetY: 0,
+  })).sort((first, second) => first.box.y - second.box.y);
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
-    if (activePlayer.paused) {
-      activePlayer.muted = true;
-      activePlayer.play().catch(() => {});
+  bands = [];
+  for (let i = 0; i < verticalOrder.length; i += 36) {
+    const slots = verticalOrder.slice(i, i + 36);
+    const center = (slots[0].box.y + slots[slots.length - 1].box.y) / 2;
+    const shapes = new Map();
+    for (const slot of slots) {
+      const ratio = slot.box.width / slot.box.height;
+      const shape = Math.round(Math.log(ratio) / Math.log(1.35));
+      if (!shapes.has(shape)) shapes.set(shape, []);
+      shapes.get(shape).push(slot);
     }
-  });
-
-  startPlayback();
-})();
-
-/* Custom cursor — rAF only while pointer recently moved */
-(() => {
-  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) return;
-  if (window.innerWidth < 768) return;
-
-  const dot = document.querySelector('.cursor-dot');
-  if (!dot) return;
-
-  let dotX = 0;
-  let dotY = 0;
-  let isHovering = false;
-  let rafId = null;
-  let lastPointerTime = 0;
-
-  document.addEventListener('mouseover', (e) => {
-    const t = e.target;
-    if (
-      t.tagName === 'A' || t.tagName === 'BUTTON' ||
-      t.closest('a') || t.closest('button') ||
-      t.closest('[data-cursor-hover]')
-    ) {
-      isHovering = true;
-      dot.classList.add('hovering');
-    }
-  }, { passive: true });
-
-  document.addEventListener('mouseout', (e) => {
-    const t = e.target;
-    if (
-      t.tagName === 'A' || t.tagName === 'BUTTON' ||
-      t.closest('a') || t.closest('button') ||
-      t.closest('[data-cursor-hover]')
-    ) {
-      isHovering = false;
-      dot.classList.remove('hovering');
-    }
-  }, { passive: true });
-
-  function animate() {
-    const mouseX = window.cursorMouseX || 0;
-    const mouseY = window.cursorMouseY || 0;
-    dotX += (mouseX - dotX) * 0.15;
-    dotY += (mouseY - dotY) * 0.15;
-    const offset = isHovering ? 24 : 4;
-    dot.style.transform = `translate(${dotX - offset}px, ${dotY - offset}px)`;
-
-    if (Date.now() - lastPointerTime > 2000) {
-      rafId = null;
-      return;
-    }
-    rafId = requestAnimationFrame(animate);
+    bands.push({ slots, center, groups: [...shapes.values()] });
   }
+  for (const piece of verticalOrder) {
+    const { x, y, width } = piece.box;
+    piece.above = [];
+    for (const neighbor of verticalOrder) {
+      if (neighbor === piece) continue;
+      const other = neighbor.box;
+      if (other.x + other.width <= x || x + width <= other.x) continue;
+      const acrossSeam = other.y > y;
+      const clearance = y - other.y - other.height + allowedOverlap + (acrossSeam ? cycleHeight : 0);
+      if (clearance < maxTravel * 2 + edgeBlend) piece.above.push({ neighbor, clearance, acrossSeam });
+    }
+  }
+  scheduleParallax();
+}
 
-  document.addEventListener('mousemove', () => {
-    lastPointerTime = Date.now();
-    if (!rafId) rafId = requestAnimationFrame(animate);
-  }, { passive: true });
-})();
+scatter();
+// Start at the repeat boundary so both directions share the same layout from frame one.
+gallery.scrollTop = cycleHeight;
+cancelAnimationFrame(scrollFrame);
+paintParallax(performance.now());
+new ResizeObserver(scatter).observe(gallery);
+for (const { element, video } of pieces) {
+  imageObserver.observe(element);
+  if (video) videoObserver.observe(element);
+}
+
+gallery.addEventListener('scroll', scheduleParallax, { passive: true });
+
+reducedMotion.addEventListener('change', () => {
+  scheduleParallax();
+  syncPlayback();
+});
+document.addEventListener('visibilitychange', syncPlayback);
+window.addEventListener('pageshow', syncPlayback);
+syncPlayback();

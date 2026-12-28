@@ -1,455 +1,227 @@
-/* Modern Reset */
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
-:root {
-  --font-heading: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --color-text: #ffffff;
-  --color-bg-overlay: rgba(0, 0, 0, 0.4);
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: 10px;
-}
-
-body,
 html {
-  height: 100%;
-  overflow: hidden;
-  font-family: var(--font-body);
-  color: var(--color-text);
-  background-color: transparent;
-  /* Transparent to let video container show */
+  color: #161616;
+  background: #fff;
 }
 
-/* SPA Views */
-.view {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  visibility: hidden;
-  /* Ensure visibility waits for opacity to finish fading out */
-  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
-  z-index: 10;
-}
-
-.view.active {
-  opacity: 1;
-  visibility: visible;
-  z-index: 20;
-  /* Make visibility instant when showing so we see the fade in */
-  transition: opacity 0.5s ease, visibility 0s linear 0s;
-}
-
-.view.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-#about-btn.active {
-  color: #fff;
-}
-
-#about-btn:hover {
-  color: #fff;
-}
-
-#about-view.active {
-  overflow-y: auto;
-  /* Allow scrolling in about view */
-}
-
-/* Background Video */
-/* Background Video Container */
-#video-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  overflow: hidden;
-  background-color: #000;
-}
-
-/* Common Video Styles */
-.bg-video {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  /* Hidden by default */
-  z-index: 0;
-  will-change: opacity;
-  transform: translateZ(0); /* Force GPU compositing */
-}
-
-.bg-video.active {
-  opacity: 1;
-  transition: opacity 0.8s ease;
-  /* z-index is managed by JS for crossfading */
-}
-
-/* Remove .blurred class entirely or leave empty if needed for JS safety, but better to remove */
-
-/* Overlay to ensure text readability */
-body::after {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--color-bg-overlay);
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* Header */
-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding: 2rem 3rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 1000;
-  /* Ensure it's above everything */
-  mix-blend-mode: normal;
-  /* Remove difference mode for better visibility */
-}
-
-/* .logo {
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: white;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
-} */
-
-.logo-img {
-  height: 2.7rem;
-  /* Increased by ~20% for visibility vs minimalism */
-  width: auto;
-  filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
-  /* Make it white + shadow */
-  transition: filter 0.3s ease;
-  display: block;
-}
-
-.logo-link:hover .logo-img {
-  filter: brightness(0) invert(1) drop-shadow(0 0 15px rgba(255, 255, 255, 0.6));
-  /* Subtle white glow */
-}
-
-/* Minimalist Text-Only Button */
-#about-btn {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.85);
-  padding: 0.5rem 0;
-  /* Minimal padding */
-  text-transform: uppercase;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  transition: color 0.3s ease, text-shadow 0.3s ease;
-  cursor: pointer;
-  position: relative;
-  line-height: 1;
-  /* Helps with vertical alignment */
-  margin-top: 5px;
-  /* Visual tweak to align text baseline with the logo's visual center */
-}
-
-#about-btn:hover {
-  color: #fff;
-  transform: none;
-  background: transparent;
-  box-shadow: none;
-}
-
-#about-btn.active {
-  color: #fff;
-  background: transparent;
-  transform: none;
-  border: none;
-  box-shadow: none;
-}
-
-/* Add a subtle underline for hover/active if desired, or keep it clean */
-#about-btn::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 0%;
-  height: 1px;
-  background-color: white;
-  transition: width 0.3s ease;
-}
-
-#about-btn:hover::after,
-#about-btn.active::after {
-  width: 100%;
-}
-
-
-
-/* Photo Container */
-#photo-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-  contain: layout style;
-}
-
-/* Photos */
-.photo {
-  position: absolute;
-  max-width: 25vw;
-  max-height: 40vh;
-  /* object-fit: cover; Removed to prevent cropping */
-  border-radius: 0;
-  box-shadow: none;
-  opacity: 0;
-  /* Start hidden, JS handles fade in */
-  transform: translate(-50%, -50%) scale(0.8);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Active state for photos (handled by JS usually, but here for reference) */
-.photo.visible {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-/* --- About Page Styles --- */
-
-.about-page {
-  background-color: transparent;
-  /* Allow video to show through */
-  min-height: 100vh;
-  position: relative;
-  overflow-x: hidden;
-  color: #fff;
-}
-
-/* Background Photo Layer */
-.about-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url('media/poster.jpg');
-  background-size: cover;
-  background-position: center;
-  opacity: 0.2;
-  z-index: 0;
-  filter: blur(20px);
-}
-
-/* Ensure content is above bg */
-.about-page header,
-.about-container,
-.contact-footer-fixed {
-  position: relative;
-  z-index: 1;
-}
-
-.logo-link {
-  text-decoration: none;
-  z-index: 1001;
-  cursor: pointer;
-}
-
-/* Container for split layout */
-.about-container {
-  min-height: 100vh;
-  display: flex;
-  padding: 0;
-  /* Full bleed */
-  box-sizing: border-box;
-}
-
-.about-split {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  min-height: 100vh;
-}
-
-/* Left side: Sticky/Fixed Image */
-.about-image {
-  flex: 1;
-  width: 50%;
-  position: sticky;
-  top: 0;
+body {
+  --name-size: min(21vw, 23vh, clamp(5rem, 12vw, 11rem));
   height: 100vh;
-  overflow: hidden;
-}
-
-.about-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 0;
-  /* Sharp edges for split look */
-  box-shadow: none;
-}
-
-/* Right side: Scrolling Text */
-.about-text {
-  flex: 1;
-  width: 50%;
-  padding: 120px 5vw 100px;
-  /* Top padding for logo clearance, bottom for footer */
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  /* Removed heavy backdrop-filter to rely on video blur for smoothness,
-     keeping light bg for legibility */
-  background: rgba(0, 0, 0, 0.65);
-  border-radius: 0;
-}
-
-.about-section h2 {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 1rem;
-  color: #fff;
-}
-
-.about-section h3 {
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin-bottom: 0.5rem;
-  color: #ccc;
-  border-bottom: none;
-}
-
-.about-section p {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: #ddd;
+  height: 100dvh;
   margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fff;
+  font-family: system-ui, sans-serif;
 }
 
-.text-link {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+a,
+button {
+  color: inherit;
 }
 
-.text-link:hover {
-  color: #aaa;
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
 }
 
-/* Fixed Footer at bottom of right side or viewport */
-.contact-footer-fixed {
+a:focus-visible,
+button:focus-visible,
+#gallery-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+#gallery-scroll:focus-visible {
+  outline-offset: -4px;
+}
+
+.site-header {
   position: fixed;
-  bottom: 20px;
-  right: 30px;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  z-index: 100;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
 }
 
-.copyright {
-  position: fixed;
-  bottom: 20px;
-  left: 30px;
-  font-family: var(--font-body);
-  font-size: 0.7rem;
-  color: #666;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
+@supports (mix-blend-mode: difference) {
+  .site-header {
+    color: #fff;
+    mix-blend-mode: difference;
+  }
 
-/* Hide copyright if it overlaps with image too much or just put text in right col?
-   Actually, reference has copyright left, icons right. 
-   Since left is image, copyright might be hard to see. 
-   Changes: let's put copyright in right col bottom or fix relative to viewport.
-   Fixed to viewport works if z-index is high.
-*/
-
-.social-icons {
-  display: flex;
-  gap: 15px;
-}
-
-.social-icons a {
-  color: rgba(255, 255, 255, 0.6);
-  transition: color 0.3s;
-}
-
-.social-icons a:hover {
-  color: #fff;
-}
-
-/* ─── Custom Cursor ─── */
-
-/* Hide default cursor on desktop */
-@media (min-width: 768px) {
-  *, *::before, *::after {
-    cursor: none !important;
+  .site-header img {
+    filter: invert(1);
   }
 }
 
-.cursor-dot {
-  position: fixed;
-  top: 0;
+.site-header h1 {
+  position: absolute;
+  left: var(--name-x);
+  top: var(--name-y);
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: var(--name-size);
+  margin: 0;
+  font-size: var(--name-size);
+  gap: 0.055em;
+}
+
+.letter-j {
+  height: 0.88em;
+  margin-bottom: -0.04em;
+  margin-right: var(--join);
+}
+
+.letter-e {
+  height: 0.4em;
+}
+
+.letter-t {
+  height: 0.76em;
+}
+
+.header-actions {
+  --address-width: min(66vw, clamp(12rem, 19vw, 18rem));
+  display: flex;
+  align-items: center;
+  gap: clamp(1.125rem, 2.1vw, 2.5rem);
+  position: absolute;
+  top: min(4vh, 2rem);
+  right: 4vw;
+}
+
+.header-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.address {
+  position: relative;
+  width: var(--address-width);
+  transform: translateY(12%);
+}
+
+.email-lettering {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.instagram {
+  height: calc(var(--address-width) * 0.115);
+  width: auto;
+}
+
+.underline {
+  position: absolute;
+  width: 100%;
   left: 0;
-  width: 8px;
-  height: 8px;
-  background: #fff;
-  border-radius: 50%;
+  top: 53%;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+@media (hover: hover) {
+  .email:hover .underline {
+    opacity: 1;
+  }
+}
+
+.email:focus-visible {
+  outline: none;
+}
+
+.email:focus-visible .underline,
+.email.pressed .underline,
+.email:active .underline {
+  opacity: 1;
+  transition: none;
+}
+
+#gallery-scroll {
+  position: relative;
+  z-index: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+
+#gallery-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-track {
+  overflow: clip;
+}
+
+.board {
+  position: relative;
+}
+
+.board-piece {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  contain: layout paint;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.board-piece:not(.is-ready) {
+  visibility: hidden;
+}
+
+.piece-visual {
+  position: absolute;
+  inset: -2px;
+}
+
+.piece-visual img,
+.piece-visual video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
   pointer-events: none;
-  z-index: 99999;
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.25s ease;
 }
 
-.cursor-dot.hovering {
-  width: 48px;
-  height: 48px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
+.piece-visual img {
+  z-index: 1;
 }
 
-/* Hide on mobile / touch */
-@media (max-width: 767px) {
-  .cursor-dot { display: none !important; }
+.is-playing img {
+  opacity: 0;
+}
+
+.piece-visual video::-webkit-media-controls,
+.piece-visual video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+.gallery-message {
+  text-align: center;
+}
+
+@media (max-height: 350px) {
+  .header-actions { top: 0; }
 }
