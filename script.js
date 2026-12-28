@@ -319,32 +319,65 @@ function syncPlayback() {
   playingArea.forEach(updatePlayback);
 }
 
-// Exchange only vertical positions, preserving each piece's size and x.
-function fitsAt(piece, y, replaced) {
-  const { x, width, height } = piece.box;
-  if (y + height > cycleHeight - 8) return false;
-  for (const other of verticalOrder) {
-    if (other === piece || other === replaced) continue;
-    const box = other.box;
-    if (box.x >= x + width + 4 || box.x + box.width + 4 <= x) continue;
-    if (box.y < y + height + 4 && box.y + box.height + 4 > y) return false;
-  }
-  return true;
+function setBox(piece, box) {
+  piece.box = box;
+  Object.assign(piece.element.style, {
+    left: `${box.x}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+  });
 }
 
+// Match pieces to different footprints while the band is far offscreen.
+// Prefer similar aspect ratios and large moves, without cropping the work.
 function reshuffleBand(band) {
-  const pool = shuffle(band.slots);
-  while (pool.length > 1) {
-    const first = pool.pop();
-    const secondIndex = pool.findIndex(second => {
-      const a = first.box;
-      const b = second.box;
-      if (Math.abs(a.y - b.y) < Math.max(a.height, b.height) + 4) return false;
-      return fitsAt(first, b.y, second) && fitsAt(second, a.y, first);
+  const choices = new Map();
+  for (const piece of band.slots) {
+    const prev = piece.box;
+    const candidates = band.footprints.filter(box => box !== piece.footprint);
+    const ranked = candidates.map(box => {
+      const dx = Math.abs(box.x + box.width / 2 - prev.x - prev.width / 2);
+      const dy = Math.abs(box.y + box.height / 2 - prev.y - prev.height / 2);
+      const mismatch = Math.abs(Math.log(box.width / box.height / piece.ratio));
+      const score = mismatch + Math.random() * 0.42 +
+        (dx < boardWidth * 0.12 ? 0.65 : 0) + (dy < prev.height * 0.6 ? 0.5 : 0);
+      return { box, score };
     });
-    if (secondIndex < 0) continue;
-    const [second] = pool.splice(secondIndex, 1);
-    [first.box.y, second.box.y] = [second.box.y, first.box.y];
+    choices.set(piece, ranked.sort((a, b) => a.score - b.score));
+  }
+
+  // Reassign an earlier match if the last few pieces run out of good fits.
+  const matches = new Map();
+  function assign(piece, visited, limit) {
+    for (const { box, score } of choices.get(piece)) {
+      if (score > limit) break;
+      if (visited.has(box)) continue;
+      visited.add(box);
+      if (!matches.has(box) || assign(matches.get(box), visited, limit)) {
+        matches.set(box, piece);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const piece of shuffle(band.slots)) {
+    for (const limit of [0.45, 0.75, Infinity]) {
+      if (assign(piece, new Set(), limit)) break;
+    }
+  }
+
+  for (const [box, piece] of matches) {
+    const prev = piece.box;
+    const maxWidth = Math.min(box.width, box.height * piece.ratio);
+    let width = maxWidth * (0.94 + Math.random() * 0.06);
+    if (Math.abs(width - prev.width) < prev.width * 0.1) {
+      width = maxWidth >= prev.width * 1.1 ? maxWidth : prev.width * (0.83 + Math.random() * 0.06);
+    }
+    const height = width / piece.ratio;
+    const x = box.x + (box.width - width) * (0.25 + Math.random() * 0.5);
+    const y = box.y + (box.height - height) * Math.random();
+    piece.footprint = box;
+    setBox(piece, { x, y, width, height });
   }
   verticalOrder.sort((a, b) => a.box.y - b.box.y);
   updateNeighbors();
@@ -529,18 +562,12 @@ function scatter() {
     const height = Math.min(targetWidth / piece.ratio, narrow ? 252 : 345);
     const spacing = gap * (0.35 + piece.spacing ** 2 * 1.8);
     const box = placePiece(placed, piece, height * piece.ratio, height, spacing);
-    piece.box = box;
-
+    piece.footprint = box;
+    setBox(piece, box);
     placed.push(box);
     placed.sort((first, second) => first.y - second.y);
     boardHeight = Math.max(boardHeight, box.y + box.height);
-
-    Object.assign(piece.element.style, {
-      zIndex: piece.stackOrder,
-      left: `${box.x}px`,
-      width: `${box.width}px`,
-      height: `${box.height}px`,
-    });
+    piece.element.style.zIndex = piece.stackOrder;
   }
 
   cycleHeight = Math.ceil(boardHeight + gap);
@@ -550,7 +577,7 @@ function scatter() {
   for (let i = 0; i < verticalOrder.length; i += 36) {
     const slots = verticalOrder.slice(i, i + 36);
     const center = (slots[0].box.y + slots[slots.length - 1].box.y) / 2;
-    bands.push({ slots, center });
+    bands.push({ slots, center, footprints: slots.map(piece => piece.box) });
   }
   updateNeighbors();
   scheduleParallax();
