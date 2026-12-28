@@ -294,7 +294,6 @@ const fragment = document.createDocumentFragment();
 for (const [index, piece] of pieces.entries()) {
   const layer = index % scrollDepths.length;
   piece.depth = scrollDepths[layer];
-  piece.scale = [1, 0.96, 0.91][layer];
   piece.stackOrder = (scrollDepths.length - layer) * pieces.length + index;
   fragment.append(piece.element);
 }
@@ -453,7 +452,7 @@ function paintParallax(now) {
     // compositor layers for the entire collection.
     const y = naturalTop + offset;
     const near = y <= viewport + 700 && y + box.height >= -700;
-    const transform = near ? `translate3d(0, ${y.toFixed(2)}px, 0) scale(${piece.scale})` : 'translateY(-2000px)';
+    const transform = near ? `translate3d(0, ${y.toFixed(2)}px, 0)` : 'translateY(-2000px)';
     if (transform !== piece.transform) {
       element.style.transform = transform;
       piece.transform = transform;
