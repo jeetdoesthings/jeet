@@ -18,21 +18,11 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-a,
-button {
+a {
   color: inherit;
 }
 
-button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-
 a:focus-visible,
-button:focus-visible,
 #gallery-scroll:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
@@ -181,8 +171,7 @@ button:focus-visible,
   display: block;
   overflow: hidden;
   contain: layout paint;
-  -webkit-appearance: none;
-  appearance: none;
+  cursor: default;
 }
 
 .board-piece:not(.is-ready) {

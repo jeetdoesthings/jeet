@@ -221,7 +221,7 @@ email.addEventListener('lostpointercapture', () => {
 });
 
 function makePiece([name, width, height], isVideo) {
-  const element = document.createElement(isVideo ? 'button' : 'div');
+  const element = document.createElement('div');
   const visual = document.createElement('span');
   const image = document.createElement('img');
   element.className = 'board-piece';
@@ -254,17 +254,9 @@ function makePiece([name, width, height], isVideo) {
     video.setAttribute('webkit-playsinline', '');
     video.setAttribute('aria-hidden', 'true');
     visual.append(video);
-    element.type = 'button';
-    element.setAttribute('aria-label', 'Play video');
-    element.addEventListener('click', () => {
-      piece.playPreference = video.paused;
-      updatePlayback(piece);
-    });
     video.addEventListener('loadeddata', () => element.classList.add('is-ready'));
     video.addEventListener('playing', () => element.classList.add('is-playing'));
     video.addEventListener('error', () => element.classList.remove('is-playing'));
-    video.addEventListener('play', () => element.setAttribute('aria-label', 'Pause video'));
-    video.addEventListener('pause', () => element.setAttribute('aria-label', 'Play video'));
   } else {
     image.dataset.src = `media/${name}`;
   }
@@ -300,8 +292,8 @@ for (const [index, piece] of pieces.entries()) {
 board.append(fragment);
 
 function updatePlayback(piece) {
-  const { video, playPreference } = piece;
-  const shouldPlay = playPreference !== false && !document.hidden && playingArea.has(piece);
+  const { video } = piece;
+  const shouldPlay = !document.hidden && playingArea.has(piece);
   if (video.autoplay !== shouldPlay) video.autoplay = shouldPlay;
   if (shouldPlay) {
     video.muted = true;
