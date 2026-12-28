@@ -162,7 +162,7 @@ let lapOffset = 0;
 let scrollFrame;
 let easedScroll;
 let lastFrameTime;
-let boardTop;
+const track = board.parentElement;
 let boardWidth;
 let viewport;
 let cycleHeight;
@@ -319,33 +319,35 @@ function syncPlayback() {
   playingArea.forEach(updatePlayback);
 }
 
-// Keep each media node and its playback state intact. Reassign similarly
-// shaped pieces to new positions only when the entire band is offscreen.
-function reshuffleBand(band) {
-  for (const group of band.groups) {
-    const pool = group.map(slot => slot.element);
-    // A cyclic permutation gives every item a different slot.
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * i);
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    group.forEach((slot, index) => {
-      const element = pool[index];
-      const { box } = slot;
-      const { ratio } = piecesByElement.get(element);
-      const height = Math.min(box.height, box.width / ratio);
-      const width = height * ratio;
-      slot.element = element;
-      slot.insetY = (box.height - height) / 2;
-      slot.transform = undefined;
-      Object.assign(element.style, {
-        left: `${box.x + (box.width - width) / 2}px`,
-        width: `${width}px`,
-        height: `${height}px`,
-        zIndex: slot.stackOrder,
-      });
-    });
+// Exchange only vertical positions, preserving each piece's size and x.
+function fitsAt(piece, y, replaced) {
+  const { x, width, height } = piece.box;
+  if (y + height > cycleHeight - 8) return false;
+  for (const other of verticalOrder) {
+    if (other === piece || other === replaced) continue;
+    const box = other.box;
+    if (box.x >= x + width + 4 || box.x + box.width + 4 <= x) continue;
+    if (box.y < y + height + 4 && box.y + box.height + 4 > y) return false;
   }
+  return true;
+}
+
+function reshuffleBand(band) {
+  const pool = shuffle(band.slots);
+  while (pool.length > 1) {
+    const first = pool.pop();
+    const secondIndex = pool.findIndex(second => {
+      const a = first.box;
+      const b = second.box;
+      if (Math.abs(a.y - b.y) < Math.max(a.height, b.height) + 4) return false;
+      return fitsAt(first, b.y, second) && fitsAt(second, a.y, first);
+    });
+    if (secondIndex < 0) continue;
+    const [second] = pool.splice(secondIndex, 1);
+    [first.box.y, second.box.y] = [second.box.y, first.box.y];
+  }
+  verticalOrder.sort((a, b) => a.box.y - b.box.y);
+  updateNeighbors();
 }
 
 function paintParallax(now) {
@@ -369,13 +371,12 @@ function paintParallax(now) {
   easedScroll = easing ? scroll - remaining : scroll;
   lastFrameTime = easing ? now : undefined;
 
-  // Let native scrolling handle input. Carry the entire board through the
-  // remaining distance so even layers at their travel limit keep gliding.
-  board.style.transform = easing ? `translate3d(0, ${remaining}px, 0)` : '';
+  // The sticky board isolates native input from rendering. Apply glide
+  // and depth together so the compositor never moves a tile twice.
   const travel = motion ? Math.min(maxTravel, viewport * 0.105, boardWidth < 650 ? 54 : maxTravel) : 0;
 
   for (const band of bands) {
-    const cycle = Math.round((easedScroll + viewport / 2 - boardTop - band.center) / cycleHeight);
+    const cycle = Math.round((easedScroll + viewport / 2 - band.center) / cycleHeight);
     const lap = cycle + lapOffset;
     if (band.cycle === cycle && band.lap === lap) continue;
     if (band.lap !== undefined && band.lap !== lap) reshuffleBand(band);
@@ -383,7 +384,6 @@ function paintParallax(now) {
     band.cycle = cycle;
     for (const slot of band.slots) {
       slot.repeatY = cycle * cycleHeight;
-      slot.element.style.top = `${slot.box.y + slot.insetY + slot.repeatY}px`;
     }
   }
 
@@ -393,15 +393,9 @@ function paintParallax(now) {
   for (let i = 0; i < verticalOrder.length; i++) {
     const piece = verticalOrder[(start + i) % verticalOrder.length];
     const { element, box, depth, above, repeatY } = piece;
-    const naturalTop = boardTop + box.y + repeatY - easedScroll;
-    // Work ahead of the viewport so collision constraints settle before entry.
-    if (naturalTop > viewport + maxTravel || naturalTop + box.height < -viewport - maxTravel) {
-      piece.offset = naturalTop > viewport ? -travel : travel;
-      continue;
-    }
-    const center = boardTop + box.y + box.height / 2;
-    const anchor = center + repeatY - viewport * 0.58;
-    let offset = travel ? travel * Math.tanh((easedScroll - anchor) * depth / travel) : 0;
+    const naturalTop = box.y + repeatY - easedScroll;
+    const distanceToCenter = viewport * 0.58 - naturalTop - box.height / 2;
+    let offset = travel ? travel * Math.tanh(distanceToCenter * depth / travel) : 0;
     let floor = -Infinity;
     for (const { neighbor, clearance, acrossSeam } of above) {
       const expectedY = acrossSeam ? repeatY - cycleHeight : repeatY;
@@ -414,8 +408,11 @@ function paintParallax(now) {
     }
     piece.offset = offset;
 
-    if (naturalTop + box.height < -maxTravel) continue;
-    const transform = offset ? `translate3d(0, ${offset.toFixed(1)}px, 0)` : '';
+    // Park distant nodes outside the preload margin without creating
+    // compositor layers for the entire collection.
+    const y = naturalTop + offset;
+    const near = y <= viewport + 700 && y + box.height >= -700;
+    const transform = near ? `translate3d(0, ${y.toFixed(2)}px, 0)` : 'translateY(-2000px)';
     if (transform !== piece.transform) {
       element.style.transform = transform;
       piece.transform = transform;
@@ -514,7 +511,7 @@ function placePiece(placed, piece, width, height, gap) {
 function scatter() {
   const width = board.clientWidth;
   viewport = gallery.clientHeight;
-  boardTop = board.offsetTop;
+  board.style.height = `${viewport}px`;
   if (!width || width === boardWidth) {
     scheduleParallax();
     return;
@@ -523,7 +520,6 @@ function scatter() {
 
   const narrow = width < 650;
   const gap = narrow ? 8 : 13;
-  const allowedOverlap = narrow ? 8 : 13;
   const baseWidth = narrow ? Math.min(230, width * 0.49) : Math.min(290, width * 0.31);
   const placed = [];
   let boardHeight = 0;
@@ -542,31 +538,26 @@ function scatter() {
     Object.assign(piece.element.style, {
       zIndex: piece.stackOrder,
       left: `${box.x}px`,
-      top: `${box.y}px`,
       width: `${box.width}px`,
       height: `${box.height}px`,
     });
   }
 
   cycleHeight = Math.ceil(boardHeight + gap);
-  board.style.height = `${cycleHeight * 2}px`;
-  verticalOrder = pieces.map(({ element, box, depth, stackOrder }) => ({
-    element, box, depth, stackOrder, insetY: 0,
-  })).sort((first, second) => first.box.y - second.box.y);
-
+  track.style.height = `${cycleHeight * 2}px`;
+  verticalOrder = [...pieces].sort((a, b) => a.box.y - b.box.y);
   bands = [];
   for (let i = 0; i < verticalOrder.length; i += 36) {
     const slots = verticalOrder.slice(i, i + 36);
     const center = (slots[0].box.y + slots[slots.length - 1].box.y) / 2;
-    const shapes = new Map();
-    for (const slot of slots) {
-      const ratio = slot.box.width / slot.box.height;
-      const shape = Math.round(Math.log(ratio) / Math.log(1.35));
-      if (!shapes.has(shape)) shapes.set(shape, []);
-      shapes.get(shape).push(slot);
-    }
-    bands.push({ slots, center, groups: [...shapes.values()] });
+    bands.push({ slots, center });
   }
+  updateNeighbors();
+  scheduleParallax();
+}
+
+function updateNeighbors() {
+  const allowedOverlap = boardWidth < 650 ? 8 : 13;
   for (const piece of verticalOrder) {
     const { x, y, width } = piece.box;
     piece.above = [];
@@ -579,7 +570,6 @@ function scatter() {
       if (clearance < maxTravel * 2 + edgeBlend) piece.above.push({ neighbor, clearance, acrossSeam });
     }
   }
-  scheduleParallax();
 }
 
 scatter();

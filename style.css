@@ -171,11 +171,13 @@ button:focus-visible,
 }
 
 .board {
-  position: relative;
+  position: sticky;
+  top: 0;
 }
 
 .board-piece {
   position: absolute;
+  top: 0;
   display: block;
   overflow: hidden;
   contain: layout paint;
