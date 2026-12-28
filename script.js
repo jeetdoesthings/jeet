@@ -158,7 +158,12 @@ const maxTravel = 86;
 const edgeBlend = 10;
 let verticalOrder = [];
 let bands = [];
-let lapOffset = 0;
+// Native scroll supplies input only. Keep many laps of room on both sides
+// so a touch fling never needs to be interrupted at a gallery boundary.
+const scrollOrigin = 256000;
+let scrollOffset = -scrollOrigin;
+let idleTimer;
+let touching = false;
 let scrollFrame;
 let easedScroll;
 let lastFrameTime;
@@ -289,6 +294,7 @@ const fragment = document.createDocumentFragment();
 for (const [index, piece] of pieces.entries()) {
   const layer = index % scrollDepths.length;
   piece.depth = scrollDepths[layer];
+  piece.scale = [1, 0.96, 0.91][layer];
   piece.stackOrder = (scrollDepths.length - layer) * pieces.length + index;
   fragment.append(piece.element);
 }
@@ -383,18 +389,22 @@ function reshuffleBand(band) {
   updateNeighbors();
 }
 
+function scheduleRecenter() {
+  clearTimeout(idleTimer);
+  if (touching) return;
+  idleTimer = setTimeout(() => {
+    const position = gallery.scrollTop;
+    if (Math.abs(position - scrollOrigin) < scrollOrigin / 2) return;
+    // Keep the same virtual position, even while the last bit of glide settles.
+    gallery.scrollTop = scrollOrigin;
+    scrollOffset += position - gallery.scrollTop;
+  }, 300);
+}
+
 function paintParallax(now) {
   scrollFrame = undefined;
   if (!viewport) return;
-  // Recenter far from the join, preserving the glide and each video's playback.
-  let scroll = gallery.scrollTop;
-  if (scroll >= cycleHeight * 1.45 || scroll < cycleHeight * 0.25) {
-    const delta = scroll >= cycleHeight * 1.45 ? -cycleHeight : cycleHeight;
-    lapOffset -= delta / cycleHeight;
-    gallery.scrollTop = scroll + delta;
-    scroll = gallery.scrollTop;
-    if (easedScroll !== undefined) easedScroll += delta;
-  }
+  const scroll = gallery.scrollTop + scrollOffset;
   const motion = !reducedMotion.matches;
   const distance = scroll - (easedScroll ?? scroll);
   const easing = motion && Math.abs(distance) > 0.1;
@@ -410,10 +420,8 @@ function paintParallax(now) {
 
   for (const band of bands) {
     const cycle = Math.round((easedScroll + viewport / 2 - band.center) / cycleHeight);
-    const lap = cycle + lapOffset;
-    if (band.cycle === cycle && band.lap === lap) continue;
-    if (band.lap !== undefined && band.lap !== lap) reshuffleBand(band);
-    band.lap = lap;
+    if (band.cycle === cycle) continue;
+    if (band.cycle !== undefined) reshuffleBand(band);
     band.cycle = cycle;
     for (const slot of band.slots) {
       slot.repeatY = cycle * cycleHeight;
@@ -445,7 +453,7 @@ function paintParallax(now) {
     // compositor layers for the entire collection.
     const y = naturalTop + offset;
     const near = y <= viewport + 700 && y + box.height >= -700;
-    const transform = near ? `translate3d(0, ${y.toFixed(2)}px, 0)` : 'translateY(-2000px)';
+    const transform = near ? `translate3d(0, ${y.toFixed(2)}px, 0) scale(${piece.scale})` : 'translateY(-2000px)';
     if (transform !== piece.transform) {
       element.style.transform = transform;
       piece.transform = transform;
@@ -571,7 +579,6 @@ function scatter() {
   }
 
   cycleHeight = Math.ceil(boardHeight + gap);
-  track.style.height = `${cycleHeight * 2}px`;
   verticalOrder = [...pieces].sort((a, b) => a.box.y - b.box.y);
   bands = [];
   for (let i = 0; i < verticalOrder.length; i += 36) {
@@ -599,9 +606,9 @@ function updateNeighbors() {
   }
 }
 
+track.style.height = `${2 * scrollOrigin}px`;
 scatter();
-// Start at the repeat boundary so both directions share the same layout from frame one.
-gallery.scrollTop = cycleHeight;
+gallery.scrollTop = scrollOrigin;
 cancelAnimationFrame(scrollFrame);
 paintParallax(performance.now());
 new ResizeObserver(scatter).observe(gallery);
@@ -610,7 +617,18 @@ for (const { element, video } of pieces) {
   if (video) videoObserver.observe(element);
 }
 
-gallery.addEventListener('scroll', scheduleParallax, { passive: true });
+gallery.addEventListener('scroll', () => {
+  scheduleParallax();
+  scheduleRecenter();
+}, { passive: true });
+
+function trackTouch(event) {
+  touching = event.touches.length > 0;
+  scheduleRecenter();
+}
+for (const type of ['touchstart', 'touchend', 'touchcancel']) {
+  gallery.addEventListener(type, trackTouch, { passive: true });
+}
 
 reducedMotion.addEventListener('change', () => {
   scheduleParallax();
