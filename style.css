@@ -39,6 +39,11 @@ a:focus-visible,
   pointer-events: none;
 }
 
+.site-header img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
 @supports (mix-blend-mode: difference) {
   .site-header {
     color: #fff;
@@ -88,7 +93,8 @@ a:focus-visible,
   right: 4vw;
 }
 
-.header-actions a {
+.header-actions a,
+.email {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -130,11 +136,32 @@ a:focus-visible,
   }
 }
 
-.email:focus-visible {
+/* Keep the handwriting visible over a real selectable address. */
+.email-text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font: calc(var(--address-width) / 13.75) system-ui, sans-serif;
+  color: transparent;
+  cursor: pointer;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: default;
+  -webkit-user-select: all;
+  user-select: all;
 }
 
-.email:focus-visible .underline,
+.email-text::selection {
+  background: rgb(0 0 0 / 10%);
+  color: transparent;
+}
+
+.email:focus-within .underline,
 .email.pressed .underline,
 .email:active .underline {
   opacity: 1;
@@ -145,9 +172,12 @@ a:focus-visible,
   position: relative;
   z-index: 0;
   height: 100%;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior-y: contain;
+  overscroll-behavior: contain;
   overflow-anchor: none;
   scrollbar-width: none;
 }

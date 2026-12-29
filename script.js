@@ -163,7 +163,12 @@ let bands = [];
 const scrollOrigin = 256000;
 let scrollOffset = -scrollOrigin;
 let idleTimer;
-let touching = false;
+let drag;
+let panX = 0;
+let easedX = 0;
+let horizontalPeriod;
+let momentum;
+
 let scrollFrame;
 let easedScroll;
 let lastFrameTime;
@@ -207,17 +212,59 @@ chooseDrawing('.email-lettering', 'mail', 7);
 chooseDrawing('.instagram', 'ig', 6);
 chooseDrawing('.underline', 'line', 2);
 
-// Touch browsers may delay :active until after the finger lifts.
 const email = document.querySelector('.email');
-let releaseTimer;
-email.addEventListener('pointerdown', event => {
-  if (event.pointerType === 'mouse') return;
-  clearTimeout(releaseTimer);
+const address = email.querySelector('.email-text');
+let holdTimer;
+let held = false;
+let pressStart = 0;
+
+function selectAddress() {
+  held = true;
+  const selection = window.getSelection();
+  if (selection) selection.selectAllChildren(address);
+}
+
+// Leave touch selection and its callout to the OS. Only a mouse needs
+// a timer to make a stationary press select the entire address.
+address.addEventListener('pointerdown', event => {
+  if (!event.isPrimary) return;
+  held = false;
+  pressStart = event.timeStamp;
   email.classList.add('pressed');
-  email.setPointerCapture(event.pointerId);
+  clearTimeout(holdTimer);
+  if (event.pointerType === 'mouse' && event.button === 0) {
+    holdTimer = setTimeout(selectAddress, 420);
+  }
 });
-email.addEventListener('lostpointercapture', () => {
-  releaseTimer = setTimeout(() => email.classList.remove('pressed'), 140);
+
+function endPress(event) {
+  clearTimeout(holdTimer);
+  email.classList.remove('pressed');
+  if (event.type === 'pointercancel' || event.timeStamp - pressStart >= 420) held = true;
+}
+for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+  address.addEventListener(type, endPress);
+}
+address.addEventListener('contextmenu', event => {
+  held = true;
+  if (event.pointerType === 'mouse') selectAddress();
+});
+document.addEventListener('copy', event => {
+  const selection = window.getSelection();
+  if (!event.clipboardData || !selection || selection.isCollapsed ||
+      !address.contains(selection.anchorNode) || !address.contains(selection.focusNode)) return;
+  event.clipboardData.setData('text/plain', address.textContent);
+  event.preventDefault();
+});
+function openEmail() {
+  address.blur();
+  window.location.href = 'mailto:' + address.textContent;
+}
+address.addEventListener('click', event => {
+  if (!held || event.detail === 0) openEmail();
+});
+address.addEventListener('keydown', event => {
+  if (event.key === 'Enter') openEmail();
 });
 
 function makePiece([name, width, height], isVideo) {
@@ -234,7 +281,7 @@ function makePiece([name, width, height], isVideo) {
   element.append(visual);
 
   const piece = { element, image, ratio: width / height, size: Math.random(),
-    drift: Math.random(), horizontalBias: Math.random(), spacing: Math.random(), bleed: Math.random() };
+    drift: Math.random(), horizontalBias: Math.random(), spacing: Math.random() };
   image.addEventListener('load', () => {
     element.classList.add('is-ready');
   });
@@ -336,7 +383,7 @@ function reshuffleBand(band) {
       const dx = Math.abs(box.x + box.width / 2 - prev.x - prev.width / 2);
       const dy = Math.abs(box.y + box.height / 2 - prev.y - prev.height / 2);
       const mismatch = Math.abs(Math.log(box.width / box.height / piece.ratio));
-      const score = mismatch + Math.random() * 0.42 +
+      const score = mismatch * 1.6 + Math.random() * 0.32 +
         (dx < boardWidth * 0.12 ? 0.65 : 0) + (dy < prev.height * 0.6 ? 0.5 : 0);
       return { box, score };
     });
@@ -366,7 +413,7 @@ function reshuffleBand(band) {
   for (const [box, piece] of matches) {
     const prev = piece.box;
     const maxWidth = Math.min(box.width, box.height * piece.ratio);
-    let width = maxWidth * (0.94 + Math.random() * 0.06);
+    let width = maxWidth * (0.98 + Math.random() * 0.04);
     if (Math.abs(width - prev.width) < prev.width * 0.1) {
       width = maxWidth >= prev.width * 1.1 ? maxWidth : prev.width * (0.83 + Math.random() * 0.06);
     }
@@ -382,7 +429,7 @@ function reshuffleBand(band) {
 
 function scheduleRecenter() {
   clearTimeout(idleTimer);
-  if (touching) return;
+  if (drag) return;
   idleTimer = setTimeout(() => {
     const position = gallery.scrollTop;
     if (Math.abs(position - scrollOrigin) < scrollOrigin / 2) return;
@@ -395,14 +442,27 @@ function scheduleRecenter() {
 function paintParallax(now) {
   scrollFrame = undefined;
   if (!viewport) return;
+  if (momentum) {
+    const dt = Math.min(50, Math.max(0, now - momentum.time));
+    const decay = Math.exp(-dt / 235);
+    panX += momentum.vx * 235 * (1 - decay);
+    scrollOffset -= momentum.vy * 235 * (1 - decay);
+    momentum.time = now;
+    momentum.vx *= decay;
+    momentum.vy *= decay;
+    if (Math.hypot(momentum.vx, momentum.vy) < 0.015) momentum = undefined;
+  }
   const scroll = gallery.scrollTop + scrollOffset;
   const motion = !reducedMotion.matches;
-  const distance = scroll - (easedScroll ?? scroll);
-  const easing = motion && Math.abs(distance) > 0.1;
+  // Both axes share the same glide for wheel, touch and mouse input.
+  const dx = panX - easedX;
+  const dy = scroll - (easedScroll ?? scroll);
+  const easing = motion && Math.hypot(dx, dy) > 0.1;
   const elapsed = lastFrameTime === undefined ? 16 : Math.min(50, now - lastFrameTime);
   const lag = Math.min(viewport * 0.45, 360);
-  const remaining = Math.max(-lag, Math.min(lag, distance * Math.exp(-elapsed / 135)));
-  easedScroll = easing ? scroll - remaining : scroll;
+  const decay = easing ? Math.exp(-elapsed / 135) : 0;
+  easedX = panX - Math.max(-lag, Math.min(lag, dx * decay));
+  easedScroll = scroll - Math.max(-lag, Math.min(lag, dy * decay));
   lastFrameTime = easing ? now : undefined;
 
   // The sticky board isolates native input from rendering. Apply glide
@@ -443,14 +503,23 @@ function paintParallax(now) {
     // Park distant nodes outside the preload margin without creating
     // compositor layers for the entire collection.
     const y = naturalTop + offset;
+    // Wrap each tile only after its entire width has left the viewport.
+    const centerX = box.x + box.width / 2;
+    const wrap = Math.round((boardWidth / 2 - centerX - easedX) / horizontalPeriod);
+    const shift = easedX + wrap * horizontalPeriod;
+    const horizontalTravel = Math.min(travel, boardWidth * 0.04, 36);
+    const sideOffset = horizontalTravel
+      ? horizontalTravel * Math.tanh((boardWidth / 2 - centerX - shift) * depth / horizontalTravel)
+      : 0;
+    const x = shift + sideOffset;
     const near = y <= viewport + 700 && y + box.height >= -700;
-    const transform = near ? `translate3d(0, ${y.toFixed(2)}px, 0)` : 'translateY(-2000px)';
+    const transform = near ? `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)` : 'translateY(-2000px)';
     if (transform !== piece.transform) {
       element.style.transform = transform;
       piece.transform = transform;
     }
   }
-  if (easing) scheduleParallax();
+  if (easing || momentum) scheduleParallax();
 }
 
 function scheduleParallax() {
@@ -475,7 +544,7 @@ const imageObserver = new IntersectionObserver((entries, observer) => {
       target.classList.remove('is-playing');
     }
   }
-}, { root: gallery, rootMargin: '650px 0px' });
+}, { root: gallery, rootMargin: '650px 420px' });
 
 const videoObserver = new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
@@ -508,18 +577,18 @@ function alignmentCost(x, y, width, height, other) {
 }
 
 function placePiece(placed, piece, width, height, gap) {
-  const bleed = width * (0.04 + piece.bleed * 0.13);
-  const range = boardWidth - width + 2 * bleed;
-  const preferredX = piece.horizontalBias * range - bleed;
+  const inset = gap / 2;
+  const range = horizontalPeriod - width - gap;
+  const preferredX = piece.horizontalBias * range + inset;
   let bestScore = Infinity;
   let best;
 
   // Try positions throughout the available width, including gaps left above
   // taller pieces. Keep the random offsets stable across resizes.
-  for (let sample = 0; sample < 64; sample++) {
-    const x = range * ((piece.horizontalBias + sample * 0.618034) % 1) - bleed;
+  for (let sample = 0; sample < 88; sample++) {
+    const x = range * ((piece.horizontalBias + sample * 0.618034) % 1) + inset;
     const jitter = (piece.drift + sample * 0.414214) % 1;
-    const spacing = gap + jitter * Math.min(46, height * 0.22);
+    const spacing = gap + jitter * Math.min(25, height * 0.15) - Math.min(18, height * 0.09);
     let y = jitter * Math.min(145, boardWidth * 0.22);
     for (const other of placed) {
       if (other.y >= y + height + gap) break;
@@ -551,15 +620,17 @@ function scatter() {
   boardWidth = width;
 
   const narrow = width < 650;
-  const gap = narrow ? 8 : 13;
-  const baseWidth = narrow ? Math.min(230, width * 0.49) : Math.min(290, width * 0.31);
+  const gap = narrow ? 4 : 6;
+  horizontalPeriod = width + Math.max(560, Math.min(width, 930));
+  easedX = panX = (width - horizontalPeriod) / 2;
+  const baseWidth = narrow ? Math.min(230, width * 0.52) : Math.min(310, width * 0.33);
   const placed = [];
   let boardHeight = 0;
 
   for (const piece of pieces) {
     const targetWidth = baseWidth * (0.61 + piece.size ** 1.35 * (narrow ? 0.65 : 0.83));
     const height = Math.min(targetWidth / piece.ratio, narrow ? 252 : 345);
-    const spacing = gap * (0.35 + piece.spacing ** 2 * 1.8);
+    const spacing = gap * (0.3 + piece.spacing ** 2 * 1.5);
     const box = placePiece(placed, piece, height * piece.ratio, height, spacing);
     piece.footprint = box;
     setBox(piece, box);
@@ -582,7 +653,7 @@ function scatter() {
 }
 
 function updateNeighbors() {
-  const allowedOverlap = boardWidth < 650 ? 8 : 13;
+  const allowedOverlap = boardWidth < 650 ? 16 : 24;
   for (const piece of verticalOrder) {
     const { x, y, width } = piece.box;
     piece.above = [];
@@ -613,13 +684,60 @@ gallery.addEventListener('scroll', () => {
   scheduleRecenter();
 }, { passive: true });
 
-function trackTouch(event) {
-  touching = event.touches.length > 0;
+// Drag and wheel input share a target. Sample speed in pixels per millisecond
+// so a flick coasts the same distance on different refresh rates.
+gallery.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  momentum = undefined;
+  clearTimeout(idleTimer);
+  panX = easedX;
+  scrollOffset = easedScroll - gallery.scrollTop;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+    time: event.timeStamp, vx: 0, vy: 0 };
+  gallery.setPointerCapture(event.pointerId);
+});
+
+gallery.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  const dt = Math.max(4, event.timeStamp - drag.time);
+  const weight = 1 - Math.exp(-dt / 35);
+  drag.vx += (dx / dt - drag.vx) * weight;
+  drag.vy += (dy / dt - drag.vy) * weight;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  drag.time = event.timeStamp;
+  panX += dx;
+  scrollOffset -= dy;
+  scheduleParallax();
+});
+
+function releaseDrag(event) {
+  if (drag?.id !== event.pointerId) return;
+  if (event.type === 'pointerup' && !reducedMotion.matches && event.timeStamp - drag.time < 85) {
+    const speed = Math.hypot(drag.vx, drag.vy);
+    const scale = Math.min(1, 3 / Math.max(speed, 0.01));
+    momentum = { vx: drag.vx * scale, vy: drag.vy * scale, time: performance.now() };
+  }
+  drag = undefined;
   scheduleRecenter();
+  scheduleParallax();
 }
-for (const type of ['touchstart', 'touchend', 'touchcancel']) {
-  gallery.addEventListener(type, trackTouch, { passive: true });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  gallery.addEventListener(type, releaseDrag);
 }
+
+gallery.addEventListener('wheel', event => {
+  if (event.ctrlKey) return;
+  momentum = undefined;
+  if (!event.deltaX && !event.shiftKey) return;
+  event.preventDefault();
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport : 1;
+  panX -= (event.deltaX || event.deltaY) * unit;
+  if (!event.shiftKey) scrollOffset += event.deltaY * unit;
+  scheduleParallax();
+}, { passive: false });
 
 reducedMotion.addEventListener('change', () => {
   scheduleParallax();
